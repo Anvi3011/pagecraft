@@ -1,10 +1,83 @@
+import { useState } from 'react';
 import { MoveUpRight } from 'lucide-react';
 
-const text = (value, fallback = '') => typeof value === 'string' ? value : fallback;
+const text = (value, fallback = '') =>
+  typeof value === 'string' ? value : fallback;
 
-export default function ContactBlock({ data = {} }) {
-  return <section className="sample-contact" aria-label="Contact">
-    <div><h2>{text(data.title, 'Let’s work together')}</h2><p>{text(data.email, 'Add your contact email')}</p></div>
-    <span className="contact-button">Say hello <MoveUpRight size={11} /></span>
-  </section>;
+export default function ContactBlock({
+  data = {},
+  blockId,
+  onUpdateBlockField,
+}) {
+  const [editingField, setEditingField] = useState(null);
+
+  const updateField = (field, value) => {
+    onUpdateBlockField?.(blockId, field, value);
+  };
+
+  const renderEditable = (field, value, fallback, Tag) => {
+    const content = text(value, fallback);
+
+    if (editingField === field) {
+      return (
+        <input
+          autoFocus
+          type="text"
+          value={content}
+          onChange={(event) =>
+            updateField(field, event.target.value)
+          }
+          onBlur={() => setEditingField(null)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === 'Escape') {
+              setEditingField(null);
+            }
+          }}
+          aria-label={`Edit contact ${field}`}
+        />
+      );
+    }
+
+    return (
+      <Tag
+        onDoubleClick={() => setEditingField(field)}
+        title="Double-click to edit"
+      >
+        {content}
+      </Tag>
+    );
+  };
+
+  return (
+    <section className="sample-contact" aria-label="Contact">
+
+      <div>
+        {renderEditable(
+          'title',
+          data.title,
+          'Let’s work together',
+          'h2'
+        )}
+
+        {renderEditable(
+          'email',
+          data.email,
+          'Add your contact email',
+          'p'
+        )}
+      </div>
+
+      <span className="contact-button">
+        {renderEditable(
+          'buttonText',
+          data.buttonText,
+          'Say hello',
+          'span'
+        )}
+
+        <MoveUpRight size={11} />
+      </span>
+
+    </section>
+  );
 }

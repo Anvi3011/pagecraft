@@ -75,3 +75,42 @@ button:disabled { cursor: not-allowed; }
 .portfolio-empty { margin:0; padding:48px; color:#8993a0; font-size:12px; }
 @media (max-width:540px) { .insert-sidebar,.library-panel { left:0; width:min(290px,calc(100vw - 40px)); }.properties-panel { width:min(310px,calc(100vw - 24px)); }.topbar-left { flex:0 0 auto; }.topbar-right { min-width:auto; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
+
+.skill-list {display: flex; flex-wrap: wrap; gap: 12px; align-items: center}
+.skill-pill {display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #dce3eb; border-radius: 9px; background: #ffffff; color: #344054; font-size: 13px}
+.skill-pill input {width: 110px; min-width: 0; border: none; outline: none; background: transparent; font: inherit; color: inherit}
+.skill-pill button {display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: #f1f3f6; color: #667085; cursor: pointer; font-size: 15px}
+.skill-pill button:hover {background: #fee2e2; color: #dc2626}
+
+.add-skill-control {display: flex; align-items: center; gap: 10px; margin-top: 16px}
+.add-skill-control input {width: 190px; padding: 9px 12px; border: 1px solid #dce3eb; border-radius: 8px; outline: none; font-size: 13px}
+.add-skill-control input:focus {border-color: #1688e8}
+.add-skill-control button {padding: 9px 15px; border: none; border-radius: 8px; background: #1688e8; color: white; font-size: 13px; cursor: pointer}
+.add-skill-control button:hover {background: #086fc5}
+.add-project-button, .delete-project-button { border: none; border-radius: 7px; cursor: pointer; font-family: inherit; transition: background 0.2s ease; }
+.add-project-button { margin-top: 18px; padding: 10px 18px; background: #1688e8; color: white; font-size: 13px; font-weight: 500; }
+.add-project-button:hover { background: #086fc5; }
+.delete-project-button { margin-top: 10px; padding: 6px 10px; background: #fff1f1; color: #dc4545; font-size: 11px; }
+.delete-project-button:hover { background: #ffe0e0; }
+.project-card-copy strong { display: block; font-size: 14px; margin-bottom: 7px; }
+.project-card-copy p { font-size: 12px; line-height: 1.6; }
+
+
+.experience-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 22px; padding: 18px 0; border-top: 1px solid #e5eaf0; }
+.experience-date { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; color: #8491a3; font-size: 11px; }
+.experience-title { color: #344054; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.experience-subtitle { color: #8491a3; font-size: 12px; }
+.experience-description { display: block; margin-top: 9px; color: #667085; font-size: 12px; line-height: 1.6; max-width: 600px; }
+.experience-row input { max-width: 100%; padding: 5px 7px; border: 1px solid #dce3eb; border-radius: 6px; outline: none; font: inherit; color: inherit; }
+.experience-row input:focus { border-color: #1688e8; }
+.delete-experience-button { margin-top: 12px; padding: 7px 12px; border: none; border-radius: 7px; background: #fff1f1; color: #dc4545; font-size: 11px; cursor: pointer; }
+.delete-experience-button:hover { background: #ffe0e0; }
+.add-experience-button { margin-top: 18px; padding: 10px 16px; border: none; border-radius: 8px; background: #1688e8; color: #ffffff; font-size: 13px; cursor: pointer; }
+.add-experience-button:hover { background: #086fc5; }
+
+.profile-image-upload { position: relative; display: block; width: 100%; height: 100%; padding: 0; margin: 0; border: none; outline: none; background: transparent; cursor: pointer; overflow: hidden; border-radius: 12px; }
+.profile-image-upload .sample-portrait { margin: 0; }
+.profile-uploaded-image { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.upload-image-overlay { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 8px 15px; border-radius: 20px; background: rgba(255, 255, 255, 0.95); color: #263445; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+.profile-image-upload:hover .upload-image-overlay { opacity: 1; }
+.profile-image-upload:focus-visible { outline: 2px solid #1688e8; outline-offset: 4px; }

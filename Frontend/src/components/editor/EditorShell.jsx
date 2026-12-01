@@ -27,9 +27,22 @@ export default function EditorShell() {
   const canvasRef = useRef(null);
   const pendingBlockSelection = useRef(false);
 
-  // The Phase 1 canvas stays static until the reusable renderer is merged.
-  void portfolio;
-  void selectedBlockId;
+  const updateBlockField = useCallback((blockId, field, value) => {
+  setPortfolio((current) => ({
+    ...current,
+    blocks: current.blocks.map((block) =>
+      block.id === blockId
+        ? {
+            ...block,
+            data: {
+              ...block.data,
+              [field]: value,
+            },
+          }
+        : block
+    ),
+  }));
+}, []);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 1080px)');
@@ -103,7 +116,7 @@ export default function EditorShell() {
       {!previewMode && (isCompact ? mobilePanel === 'insert' : showInsert) && <InsertSidebar search={search} onSearch={setSearch} activeCategory={activeCategory} onCategoryChange={selectCategory} open={mobilePanel === 'insert'} />}
       {!previewMode && (isCompact ? mobilePanel === 'library' : showLibrary) && <SectionLibrary search={search} activeCategory={activeCategory} selectedTemplate={selectedTemplate} onSelect={setSelectedTemplate} onAdd={addSectionTemplate} open={mobilePanel === 'library'} onClose={() => { setShowLibrary(false); setMobilePanel(null); }} />}
       <div ref={canvasRef} className="canvas-slot">
-        <EditorCanvas portfolio={portfolio} selectedBlockId={selectedBlockId} viewport={viewport} onViewportChange={setViewport} zoom={zoom} onZoomChange={setZoom} panMode={panMode} onPanModeChange={setPanMode} previewMode={previewMode} onPreview={() => setPreviewMode(true)} onFit={fitCanvas} />
+        <EditorCanvas portfolio={portfolio} selectedBlockId={selectedBlockId} onSelectBlock={setSelectedBlockId} onUpdateBlockField={updateBlockField} viewport={viewport} onViewportChange={setViewport} zoom={zoom} onZoomChange={setZoom} panMode={panMode} onPanModeChange={setPanMode} previewMode={previewMode} onPreview={() => setPreviewMode(true)} onFit={fitCanvas}/>
       </div>
       {!previewMode && (isCompact ? mobilePanel === 'inspector' : showInspector) && <PropertiesInspector open={mobilePanel === 'inspector'} onClose={() => { setShowInspector(false); setMobilePanel(null); }} />}
     </div>

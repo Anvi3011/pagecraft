@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Eye, Hand, Maximize2, Monitor, MousePointer2, Plus, Smartphone, Tablet, ZoomIn, ZoomOut } from 'lucide-react';
 import PortfolioRenderer from '../blocks/PortfolioRenderer.jsx';
-import { samplePortfolio } from './editorSampleData.js';
 
 const viewports = [
   { id: 'desktop', label: 'Desktop', width: 1120, Icon: Monitor },
@@ -9,7 +8,7 @@ const viewports = [
   { id: 'mobile', label: 'Mobile', width: 390, Icon: Smartphone },
 ];
 
-export default function EditorCanvas({ viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit }) {
+export default function EditorCanvas({portfolio, viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit , selectedBlockId, onSelectBlock, onUpdateBlockField,}) {
   const viewportRef = useRef(null);
   const panOrigin = useRef(null);
   const selectedViewport = viewports.find((item) => item.id === viewport) ?? viewports[0];
@@ -38,7 +37,7 @@ export default function EditorCanvas({ viewport, onViewportChange, zoom, onZoomC
       <span className="breakpoint-label" title="Responsive breakpoints change the preview viewport only">Breakpoint <Plus size={12} /></span>
     </div>
     <div className={`canvas-scroller ${panMode ? 'is-pan' : ''}`} ref={viewportRef} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={() => { panOrigin.current = null; }} onPointerCancel={() => { panOrigin.current = null; }}>
-      <PortfolioRenderer portfolio={samplePortfolio} width={selectedViewport.width} zoom={zoom} />
+      <PortfolioRenderer portfolio={portfolio} width={selectedViewport.width} zoom={zoom} selectedBlockId={selectedBlockId} onSelectBlock={onSelectBlock} onUpdateBlockField={onUpdateBlockField}/>
     </div>
     {!previewMode && <div className="canvas-status" role="toolbar" aria-label="Canvas tools">
       <div className="bottom-toolbar">

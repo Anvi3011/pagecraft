@@ -5,6 +5,7 @@ const defaultBlockData = {
     name: 'Your name',
     headline: 'A thoughtful introduction to your work.',
     location: 'Based anywhere',
+    intro: 'I partner with ambitious teams to build thoughtful products and memorable brands.',
   },
   about: {
     title: 'About me',
@@ -86,6 +87,11 @@ export function addBlock(portfolio, type, options) {
   if (!isRecord(portfolio)) return portfolio;
   const blocks = Array.isArray(portfolio.blocks) ? portfolio.blocks : [];
   if (hasDuplicateIds(blocks)) return portfolio;
+
+    // Allow only one Header block per portfolio.
+  if (type === 'header' && blocks.some((block) => block.type === 'header')) {
+    return portfolio;
+  }
 
   const block = createPortfolioBlock(type, { ...options, existingBlocks: blocks });
   if (!block) return portfolio;
