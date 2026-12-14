@@ -9,8 +9,14 @@ const navGroups = [
   { id: 'fields', label: 'Content Fields', icon: AlignLeft, children: ['Text fields', 'Images', 'Links'] },
 ];
 const sectionCategories = ['All sections', 'Navigation', 'Headers', 'About', 'Skills', 'Projects', 'Experience', 'Contact', 'Footers'];
+const quickElements = [
+  { id: 'text', label: 'Text', Icon: Type, type: 'about', category: 'About', hint: 'Add a text section' },
+  { id: 'image', label: 'Image', Icon: Image, type: 'projects', category: 'Projects', hint: 'Add a visual showcase section' },
+  { id: 'button', label: 'Button', Icon: Plus, type: 'contact', category: 'Contact', hint: 'Add a call-to-action button section' },
+  { id: 'container', label: 'Container', Icon: Square, type: 'skills', category: 'Skills', hint: 'Add a grouped item container' },
+];
 
-export default function InsertSidebar({ search, onSearch, activeCategory, onCategoryChange, open }) {
+export default function InsertSidebar({ search, onSearch, activeCategory, onCategoryChange, onAddElement, open }) {
   const [expanded, setExpanded] = useState({ sections: true });
   return (
     <aside className={`insert-sidebar ${open ? 'mobile-open' : ''}`} aria-label="Insert and navigation panel">
@@ -49,7 +55,25 @@ export default function InsertSidebar({ search, onSearch, activeCategory, onCate
           })}
         </div>
         <div className="side-label">Elements</div>
-        <div className="element-grid"><div className="element-chip"><Type size={12} /> Text</div><div className="element-chip"><Image size={12} /> Image</div><div className="element-chip"><Plus size={12} /> Button</div><div className="element-chip"><Square size={12} /> Container</div></div>
+        <div className="element-grid">
+          {quickElements.map((element) => {
+            const { Icon } = element;
+            return (
+              <button
+                key={element.id}
+                type="button"
+                className="element-chip"
+                title={element.hint}
+                onClick={() => {
+                  onCategoryChange?.(element.category);
+                  onAddElement?.(element);
+                }}
+              >
+                <Icon size={12} /> {element.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </aside>
   );

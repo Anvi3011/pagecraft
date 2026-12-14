@@ -96,4 +96,30 @@ describe('PortfolioRenderer', () => {
     rerender(<PortfolioRenderer portfolio={{ blocks: 'not-an-array' }} />);
     expect(within(container).getByRole('status')).toBeInTheDocument();
   });
+
+  it('applies layout templates, color schemes, and fonts while safely defaulting partial themes', () => {
+    const themedPortfolio = {
+      ...portfolio,
+      theme: {
+        template: 'editorial',
+        colors: { scheme: 'midnight', accent: '#8b5cf6', background: '#0f1117', text: '#f4f6fb' },
+        fonts: { preset: 'editorial', heading: 'Playfair Display', body: 'Source Sans 3' },
+      },
+    };
+    const { container, rerender } = render(<PortfolioRenderer portfolio={themedPortfolio} />);
+    const page = container.querySelector('.portfolio-page');
+
+    expect(page).toHaveAttribute('data-template', 'editorial');
+    expect(page).toHaveAttribute('data-theme-mode', 'dark');
+    expect(page).toHaveStyle('--portfolio-accent: #8b5cf6');
+    expect(page).toHaveStyle('--portfolio-background: #0f1117');
+    expect(page).toHaveStyle('--portfolio-text: #f4f6fb');
+    expect(page.style.getPropertyValue('--portfolio-font-heading')).toContain('Playfair Display');
+    expect(page.style.getPropertyValue('--portfolio-font-body')).toContain('Source Sans 3');
+
+    rerender(<PortfolioRenderer portfolio={{ ...portfolio, theme: { template: 'unknown', colors: { accent: 'bad-color' }, fonts: { heading: 'Unknown' } } }} />);
+    expect(page).toHaveAttribute('data-template', 'classic');
+    expect(page).toHaveAttribute('data-theme-mode', 'light');
+    expect(page).toHaveStyle('--portfolio-accent: #1688e8');
+  });
 });
