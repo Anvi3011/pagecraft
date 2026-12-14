@@ -21,5 +21,8 @@
     "pagecraft"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@dnd-kit/react": "^0.5.3"
+  }
 }
