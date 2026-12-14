@@ -1,9 +1,15 @@
+import { defaultTheme } from './portfolioThemeState.js';
+
 // Presentation-only fixture. Isolated from persisted portfolio data and APIs.
 // Theme configuration remains separate from the frozen { id, type, data } block shape.
 export const samplePortfolio = {
   id: 'sample-portfolio',
   title: 'Alex Morgan — Portfolio preview',
-  theme: { colors: { accent: '#1688e8', background: '#ffffff', text: '#202a35' } },
+  theme: {
+    template: defaultTheme.template,
+    colors: { ...defaultTheme.colors },
+    fonts: { ...defaultTheme.fonts },
+  },
   blocks: [
     { id: 'sample-header', type: 'header', data: { name: 'Alex Morgan', headline: 'Designing digital things with purpose.', location: 'Independent designer · Brooklyn, NY' } },
     { id: 'sample-about', type: 'about', data: { title: 'A little about me', description: 'I turn complex ideas into clear, thoughtful digital experiences. Over the past 7 years, I have partnered with early-stage teams and global brands to shape products people love using.' } },

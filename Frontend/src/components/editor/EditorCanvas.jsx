@@ -19,7 +19,7 @@ const isSortablePortfolioBlock = (block) => block
 
 const editorSensors = [PointerSensor, KeyboardSensor];
 
-export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect, onReorderBlocks, viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit }) {
+export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect, onReorderBlocks, onDeleteBlock, viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit }) {
   const viewportRef = useRef(null);
   const panOrigin = useRef(null);
   const selectedViewport = viewports.find((item) => item.id === viewport) ?? viewports[0];
@@ -59,7 +59,7 @@ export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect
     if (typeof sourceId !== 'string' || typeof destinationId !== 'string' || sourceId === destinationId || blockIdCounts.get(sourceId) !== 1 || blockIdCounts.get(destinationId) !== 1) return;
     onReorderBlocks?.(sourceId, destinationId);
   };
-  const BlockWrapper = ({ block, index, children }) => <SortableBlock block={block} index={index} selected={selectedBlockId === block.id} disabled={!sortingEnabled} onSelect={selectSortableBlock}>{children}</SortableBlock>;
+  const BlockWrapper = ({ block, index, children }) => <SortableBlock block={block} index={index} selected={selectedBlockId === block.id} disabled={!sortingEnabled} onSelect={selectSortableBlock} onDelete={onDeleteBlock}>{children}</SortableBlock>;
 
   return <main className="canvas-workspace" aria-label="Portfolio editing canvas">
     <div className="canvas-topline">

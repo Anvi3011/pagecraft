@@ -49,4 +49,68 @@ describe('EditorShell section additions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Attempt invalid move' }));
     expect(JSON.parse(screen.getByTestId('editor-state').textContent)).toEqual(reorderedState);
   });
+
+  it('updates fonts, colour schemes, and layout templates while preserving existing and added content', () => {
+    render(<EditorShell />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Short biography/i }));
+    const beforeThemeChange = JSON.parse(screen.getByTestId('editor-state').textContent);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editorial Magazine' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Midnight Studio' }));
+    fireEvent.click(screen.getByRole('button', { name: /Editorial Serif/i }));
+
+    const afterPresets = JSON.parse(screen.getByTestId('editor-state').textContent);
+    expect(afterPresets.portfolio.blocks).toEqual(beforeThemeChange.portfolio.blocks);
+    expect(afterPresets.portfolio.theme.template).toBe('editorial');
+    expect(afterPresets.portfolio.theme.colors.scheme).toBe('midnight');
+    expect(afterPresets.portfolio.theme.colors.background).toBe('#0f1117');
+    expect(afterPresets.portfolio.theme.fonts.heading).toBe('Playfair Display');
+    expect(afterPresets.portfolio.theme.fonts.body).toBe('Source Sans 3');
+
+    fireEvent.change(screen.getByLabelText('Accent color'), { target: { value: '#ff5500' } });
+    fireEvent.change(screen.getByLabelText('Body font'), { target: { value: 'IBM Plex Mono' } });
+
+    const afterCustom = JSON.parse(screen.getByTestId('editor-state').textContent);
+    expect(afterCustom.portfolio.blocks).toEqual(beforeThemeChange.portfolio.blocks);
+    expect(afterCustom.portfolio.theme.colors.scheme).toBe('custom');
+    expect(afterCustom.portfolio.theme.colors.accent).toBe('#ff5500');
+    expect(afterCustom.portfolio.theme.fonts.preset).toBe('custom');
+    expect(afterCustom.portfolio.theme.fonts.body).toBe('IBM Plex Mono');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset theme' }));
+    const afterReset = JSON.parse(screen.getByTestId('editor-state').textContent);
+    expect(afterReset.portfolio.blocks).toEqual(beforeThemeChange.portfolio.blocks);
+    expect(afterReset.portfolio.theme.template).toBe('classic');
+    expect(afterReset.portfolio.theme.colors.scheme).toBe('ocean');
+  });
+
+  it('allows deleting a newly added duplicate block while preserving theme and remaining content', () => {
+    render(<EditorShell />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Portrait introduction/i }));
+    const withDuplicate = JSON.parse(screen.getByTestId('editor-state').textContent);
+    const addedHeaderId = withDuplicate.portfolio.blocks.at(-1).id;
+    expect(withDuplicate.selectedBlockId).toBe(addedHeaderId);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove selected block' }));
+    const afterDelete = JSON.parse(screen.getByTestId('editor-state').textContent);
+    expect(afterDelete.portfolio.blocks.some((block) => block.id === addedHeaderId)).toBe(false);
+    expect(afterDelete.selectedBlockId).toBeNull();
+  });
+
+  it('adds matching sections when clicking sidebar Elements chips', () => {
+    render(<EditorShell />);
+    const initialCount = JSON.parse(screen.getByTestId('editor-state').textContent).portfolio.blocks.length;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Button' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Container' }));
+
+    const nextState = JSON.parse(screen.getByTestId('editor-state').textContent);
+    const added = nextState.portfolio.blocks.slice(initialCount);
+    expect(added.map((block) => block.type)).toEqual(['about', 'projects', 'contact', 'skills']);
+    expect(nextState.selectedBlockId).toBe(added.at(-1).id);
+  });
 });
