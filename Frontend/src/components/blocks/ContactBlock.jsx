@@ -48,9 +48,12 @@ export default function ContactBlock({
     );
   };
 
+  const email = text(data.email, '').trim();
+
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
   return (
     <section className="sample-contact" aria-label="Contact">
-
       <div>
         {renderEditable(
           'title',
@@ -67,7 +70,21 @@ export default function ContactBlock({
         )}
       </div>
 
-      <span className="contact-button">
+      <a
+        className="contact-button"
+        href={
+          validEmail
+            ? `mailto:${email}?subject=${encodeURIComponent("Let's connect!")}`
+            : undefined
+        }
+        onClick={(event) => {
+          if (!validEmail) {
+            event.preventDefault();
+            alert('Please add a valid contact email first.');
+          }
+        }}
+        aria-label="Send an email"
+      >
         {renderEditable(
           'buttonText',
           data.buttonText,
@@ -76,8 +93,7 @@ export default function ContactBlock({
         )}
 
         <MoveUpRight size={11} />
-      </span>
-
+      </a>
     </section>
   );
 }

@@ -124,85 +124,102 @@ export default function HeaderBlock({
       </nav>
 
       <section
-        className="sample-hero"
-        aria-label="Portfolio introduction"
+  className="sample-hero"
+  aria-label="Portfolio introduction"
+>
+  {/* Text Content */}
+  <div>
+    <div className="sample-kicker">
+      {renderEditable(
+        'location',
+        data.location,
+        'Independent creative',
+        'span'
+      )}
+    </div>
+
+    {renderEditable(
+      'headline',
+      data.headline,
+      'Thoughtful design for a changing world.',
+      'h1',
+      true
+    )}
+
+    {renderEditable(
+      'intro',
+      data.intro,
+      'I partner with ambitious teams to build thoughtful products and memorable brands.',
+      'p',
+      true
+    )}
+
+    <div className="sample-hero-actions">
+      <button
+        type="button"
+        className="sample-primary"
+        onClick={(event) => {
+          event.stopPropagation();
+          document
+            .querySelector('[data-block-type="projects"]')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
       >
-        <div>
-          <div className="sample-kicker">
-            {renderEditable(
-              'location',
-              data.location,
-              'Independent creative',
-              'span'
-            )}
-          </div>
+        Explore my work <ArrowUpRight size={11} />
+      </button>
 
-          {renderEditable(
-            'headline',
-            data.headline,
-            'Thoughtful design for a changing world.',
-            'h1',
-            true
-          )}
+      <button
+        type="button"
+        className="sample-secondary"
+        onClick={(event) => {
+          event.stopPropagation();
+          document
+            .querySelector('[data-block-type="about"]')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      >
+        About me
+      </button>
+    </div>
+  </div>
 
-          {renderEditable(
-            'intro',
-            data.intro,
-            'I partner with ambitious teams to build thoughtful products and memorable brands.',
-            'p',
-            true
-          )}
+  {/* Profile Image */}
+  <div className="sample-portrait-wrap">
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      ref={fileInputRef}
+      onChange={handleImageUpload}
+      hidden
+    />
 
-          <div className="sample-hero-actions">
-            <span className="sample-primary">
-              Explore my work <ArrowUpRight size={11} />
-            </span>
-
-            <span className="sample-secondary">
-              About me
-            </span>
-          </div>
+    <button
+      type="button"
+      className="profile-image-upload"
+      onClick={() => fileInputRef.current?.click()}
+      title="Click to upload or change profile photo"
+      aria-label="Upload or change profile photo"
+    >
+      {data.image ? (
+        <img
+          src={data.image}
+          alt="Portfolio profile"
+          className="profile-uploaded-image"
+        />
+      ) : (
+        <div className="sample-portrait">
+          <div className="portrait-hair" />
+          <div className="portrait-head" />
+          <div className="portrait-body" />
         </div>
+      )}
 
-        {/* Editable Profile Image */}
-        <div className="sample-portrait-wrap">
-
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            ref={fileInputRef}
-            onChange={handleImageUpload}
-            hidden
-          />
-
-          <button
-            type="button"
-            className="profile-image-upload"
-            onClick={() => fileInputRef.current?.click()}
-            title="Click to upload or change profile photo"
-            aria-label="Upload or change profile photo"
-          >
-            {data.image ? (
-              <img
-                src={data.image}
-                alt="Portfolio profile"
-                className="profile-uploaded-image"
-              />
-            ) : (
-              <div className="sample-portrait">
-                <div className="portrait-hair" />
-                <div className="portrait-head" />
-                <div className="portrait-body" />
-              </div>
-            )}
-
-            <span className="upload-image-overlay">
-              {data.image ? 'Change Photo' : 'Upload Photo'}
-            </span>
-          </button>
-
-        </div>
-      </section>
+      <span className="upload-image-overlay">
+        {data.image ? 'Change Photo' : 'Upload Photo'}
+      </span>
+    </button>
+  </div>
+</section>
     </>
   );
 }
