@@ -1,12 +1,8 @@
-import dotenv from 'dotenv';
+import './config/loadEnv.js';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 
-// Load environment variables
-dotenv.config();
-
 const PORT = process.env.PORT || 5000;
-
 // Connect to Database
 if (process.env.MONGODB_URI) {
   connectDB();

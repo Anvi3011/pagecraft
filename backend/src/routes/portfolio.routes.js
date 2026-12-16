@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { savePortfolio, publishPortfolio, listPortfolios, loadPortfolio, unpublishPortfolio, deletePortfolio, duplicatePortfolio } from '../controllers/portfolio.controller.js';
+import { protect } from '../middleware/auth.js';
+const router = Router();
+router.post('/', protect, savePortfolio);
+router.get('/', protect, listPortfolios);
+router.get('/:id', protect, loadPortfolio);
+router.put('/:id', protect, savePortfolio);
+router.post('/:id/publish', protect, publishPortfolio);
+router.post('/:id/unpublish', protect, unpublishPortfolio);
+router.post('/:id/duplicate', protect, duplicatePortfolio);
+router.delete('/:id', protect, deletePortfolio);
+export default router;

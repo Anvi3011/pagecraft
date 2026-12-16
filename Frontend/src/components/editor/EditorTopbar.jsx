@@ -1,6 +1,6 @@
 import { ChevronDown, Cloud, FileText, Layers, Menu, PanelLeft, Plus, Save, Settings2, Sparkles, Type, UserRound } from 'lucide-react';
 
-export default function EditorTopbar({ onToggleInsert, onOpenLibrary, onToggleInspector, onPreview, previewMode }) {
+export default function EditorTopbar({ onToggleInsert, onOpenLibrary, onToggleInspector, onPreview, previewMode, onSave, onPublish, status, busy, authenticated, onLogout, publicUrl, userName, portfolioTitle }) {
   return <header className="topbar">
     <div className="topbar-left">
       <a className="brand" href="#editor" aria-label="Pagecraft editor"><span className="brand-mark"><Layers size={17} strokeWidth={2.5} /></span><span className="brand-name">pagecraft</span></a>
@@ -13,15 +13,16 @@ export default function EditorTopbar({ onToggleInsert, onOpenLibrary, onToggleIn
       </div>
     </div>
     <div className="topbar-center">
-      <div className="document-name"><span>Alex Morgan — Portfolio</span><span className="plan-chip">FREE</span><span className="save-indicator"><Cloud size={12} /> Sample · not saved</span></div>
+      <div className="document-name"><span>{portfolioTitle || 'Untitled portfolio'}</span><span className="save-indicator"><Cloud size={12} /> {status}</span></div>
     </div>
     <div className="topbar-right">
-      <span className="avatar" aria-label="Alex Morgan profile">AM</span>
+      {authenticated ? <><span className="account-name">{userName}</span><button className="text-button" onClick={onLogout}>Sign out</button></> : null}
       <button className="icon-button" aria-label="Properties panel" title="Properties panel" onClick={onToggleInspector}><Settings2 size={15} /></button>
       <button className={`text-button ${previewMode ? 'is-active' : ''}`} onClick={onPreview} title={previewMode ? 'Return to editor' : 'Preview portfolio'}>{previewMode ? <><Menu size={14} /> Edit</> : <><Sparkles size={13} /> Preview</>}</button>
       <button className="text-button" disabled title="Inviting collaborators will be available with team workspaces"><UserRound size={13} /> Invite</button>
-      <button className="text-button" disabled title="Saving will be available after portfolio persistence is implemented"><Save size={13} /> Save</button>
-      <button className="publish-button" disabled title="Publishing will be available after portfolio persistence is implemented">Publish <ChevronDown size={12} /></button>
+      <button className="text-button" onClick={onSave} disabled={busy || !authenticated}><Save size={13} /> Save</button>
+      <button className="publish-button" onClick={onPublish} disabled={busy || !authenticated}>Publish <ChevronDown size={12} /></button>
+      {publicUrl && <a className="text-button" href={publicUrl} target="_blank" rel="noreferrer">View live</a>}
     </div>
   </header>;
 }

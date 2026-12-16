@@ -1,3 +1,4 @@
+import './config/loadEnv.js';
 import express from 'express';
 import cors from 'cors';
 import apiRouter from './routes/index.js';
@@ -20,7 +21,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in dev mode for smooth development
+      return callback(new Error('Origin is not allowed by CORS.'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -29,8 +30,8 @@ app.use(
 );
 
 // Standard request body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb', parameterLimit: 100 }));
 
 // Mount central API router under /api
 app.use('/api', apiRouter);
