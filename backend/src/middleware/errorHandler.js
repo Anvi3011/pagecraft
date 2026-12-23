@@ -11,11 +11,12 @@ export const notFoundHandler = (req, res, next) => {
  * Centralized Error Handling Middleware
  */
 export const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const duplicateEmail = err.code === 11000 && (err.keyPattern?.email || err.keyValue?.email);
+  const statusCode = duplicateEmail ? 409 : (err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode));
 
   res.status(statusCode).json({
     success: false,
-    message: err.message || 'Internal Server Error',
+    message: duplicateEmail ? 'Email is already registered.' : (err.message || 'Internal Server Error'),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };
