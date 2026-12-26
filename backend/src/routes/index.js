@@ -15,4 +15,3 @@ apiRouter.use('/public', publicRouter);
 apiRouter.use('/uploads', uploadRouter);
 
 export default apiRouter;
-

@@ -144,4 +144,3 @@ export const getUserById = async (userId) => {
 
   return formatSafeUser(user);
 };
-
