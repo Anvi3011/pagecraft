@@ -1,14 +1,12 @@
 # Pagecraft Final Audit — SRS v1.2
 
-**Audit date:** 2026-12-21
+**Audit date:** 2026-12-26
 **Branch:** `integration/core-application`
 **Scope:** Source and automated-test review of the current working tree. This audit does not represent a live browser, production, cloud-storage, or database acceptance test.
 
 ## Summary
 
-The frontend production build succeeds. The frontend `npm test` command runs both the Vitest suites and existing Node-built-in suites and passes 79 tests. Backend `npm test` passes 9 tests, backend source files pass `node --check`, and `git diff --check` passes. A local startup attempt reached the listening state but could not connect to the isolated local MongoDB instance; the health probe therefore did not establish database-backed readiness. Registry DNS failed during the latest security audit attempt, so dependency audit status is not current.
-
-The implementation is suitable for a controlled manual review with configured services. It is **not deployment-ready**: database-backed flows, Cloudinary configuration and upload restrictions, rate limiting, browser accessibility/responsive behavior, PDF output, and current dependency advisories still need verification or completion.
+Latest reported automated results: frontend `npm test` passed **97 tests** (78 Vitest and 19 Node tests), backend `npm test` passed **10 tests**, backend syntax checks passed, and the frontend production build previously passed. Fresh `npm audit` results are still pending; no current vulnerability count is claimed. **Production readiness is not established.** A local startup attempt reached the listening state but could not connect to the isolated local MongoDB instance; the health probe therefore did not establish database-backed readiness.
 
 ## SRS coverage
 
@@ -56,13 +54,13 @@ The frontend test suite does not prove that MongoDB acknowledged data or that re
 
 | Check | Result |
 |---|---|
-| Frontend `npm test` | **Passed** — 16 Vitest files, 61 tests; plus 3 Node test suites, 18 tests. Total: **79 passed, 0 failed**. |
-| Frontend `npm run build` | **Passed** — Vite 6.4.6 production build, 1,642 modules transformed. |
-| Backend `npm test` | **Passed** — 9 tests, 0 failed. |
+| Frontend `npm test` | **Passed in the latest reported run** — 18 Vitest files, 78 tests; plus 3 Node test suites, 19 tests. Total: **97 passed, 0 failed**. |
+| Frontend `npm run build` | **Previously passed** — not rerun for this documentation update. |
+| Backend `npm test` | **Passed in the latest reported run** — 10 tests, 0 failed. |
 | Backend source syntax (`node --check` for `backend/src/**/*.js`) | **Passed**. |
 | Backend startup/health | Server reached listening state on isolated local configuration; local MongoDB refused connection and health probe did not establish DB readiness. **Not passed as an end-to-end health check.** |
 | `git diff --check` | **Passed**; Git emitted only existing LF-to-CRLF working-copy notices. |
-| Fresh `npm audit` | **Blocked** by registry DNS (`ENOTFOUND registry.npmjs.org`); no current vulnerability count claimed. |
+| Fresh `npm audit` | **Pending** — no fresh audit result is available; no claim that vulnerabilities are resolved. |
 | Live browser, real database, Cloudinary | **Not run**. |
 
 The Vitest configuration now discovers `.test.js` and `.test.jsx` files. Existing Node-built-in suites are explicitly run by the frontend `npm test` script rather than being incorrectly loaded as Vitest suites. The fork pool and 15-second test timeout avoid false timeouts in the Windows runner.

@@ -1,4 +1,6 @@
-# Pagecraft Project Audit Report
+# Pagecraft Project Audit Report — Historical (2026-11-08)
+
+> **Historical audit only — not the current project status.** This report preserves findings from the 2026-11-08 review of the starter implementation on `main` at `ede2d29`. It predates the current `integration/core-application` work and must not be used as the current SRS compliance or readiness assessment. See `PROJECT_FINAL_AUDIT.md` for the latest reported audit results.
 
 **Audit date:** 2026-11-08
 **Repository:** `C:\PageCraft\pagecraft`
