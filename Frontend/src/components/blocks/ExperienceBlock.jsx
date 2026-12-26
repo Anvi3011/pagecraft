@@ -3,7 +3,8 @@ const items = (value) => Array.isArray(value) ? value.filter((item) => item && t
 
 export default function ExperienceBlock({ data = {} }) {
   const roles = items(data.items);
-  return <section className="sample-section" aria-label="Experience">
+  const templateId = typeof data.templateId === 'string' ? data.templateId : 'experience-default';
+  return <section className={`sample-section experience-template-${templateId}`} aria-label="Experience">
     <div className="sample-section-heading"><h2>{text(data.title, 'Experience')}</h2><p>Good work comes from good teams</p></div>
     {roles.length > 0 ? roles.map((item, index) => <div className="experience-row" key={text(item.id, `${text(item.company, 'role')}-${index}`)}>
       <div className="experience-date">{text(item.startDate, '—')} — {text(item.endDate, 'Present')}</div>

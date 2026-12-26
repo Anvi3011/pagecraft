@@ -55,4 +55,13 @@ describe('SortableBlock', () => {
     rerender(<DragDropProvider><SortableBlock block={{ id: 'future-1', type: 'future-widget', data: {} }} index={1}>Unsupported block</SortableBlock></DragDropProvider>);
     expect(screen.getByRole('button', { name: 'Reordering unavailable for this block' })).toBeDisabled();
   });
+
+  it('calls onDelete without triggering selection when the remove button is clicked', () => {
+    const onDelete = vi.fn();
+    const { onSelect } = renderSortableBlock({ onDelete });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove about block' }));
+    expect(onDelete).toHaveBeenCalledWith('about-1');
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });

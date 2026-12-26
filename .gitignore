@@ -26,6 +26,10 @@ lerna-debug.log*
 
 # Diagnostic reports
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+/backend/audit-report.json
+
+# Local downloaded utility; do not commit executables copied into the workspace
+/backend/curl.exe
 
 # Runtime & Process files
 pids

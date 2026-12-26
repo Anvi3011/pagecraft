@@ -34,6 +34,8 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: { transform: (_doc, ret) => { delete ret.passwordHash; delete ret.__v; return ret; } },
+    toObject: { transform: (_doc, ret) => { delete ret.passwordHash; delete ret.__v; return ret; } },
   }
 );
 
