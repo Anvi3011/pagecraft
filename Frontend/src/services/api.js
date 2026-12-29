@@ -13,6 +13,7 @@ export async function fetchFromAPI(endpoint, options = {}) {
 
   const response = await fetch(url, {
     ...options,
+    cache: options.cache || 'no-store',
     headers,
   });
 
@@ -32,6 +33,13 @@ export async function fetchFromAPI(endpoint, options = {}) {
  * Health check service
  */
 export const checkHealth = () => fetchFromAPI('/health');
+
+export const savePortfolio = (page, id, token) => fetchFromAPI(id ? `/portfolios/${encodeURIComponent(id)}` : '/portfolios', {
+  method: id ? 'PUT' : 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ page }),
+});
+export const publishPortfolio = (id, token) => fetchFromAPI(`/portfolios/${encodeURIComponent(id)}/publish`, {
+  method: 'POST', headers: { Authorization: `Bearer ${token}` },
+});
 
 export default {
   fetchFromAPI,
