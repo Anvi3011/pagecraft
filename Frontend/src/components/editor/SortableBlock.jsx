@@ -1,4 +1,4 @@
-import { GripVertical } from 'lucide-react';
+import { GripVertical, Trash2 } from 'lucide-react';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { supportedBlockTypes } from './portfolioBlockState.js';
 
@@ -8,7 +8,7 @@ const isSortableBlock = (block) => block
   && block.id.trim().length > 0
   && supportedBlockTypes.includes(block.type);
 
-export default function SortableBlock({ block, index = 0, selected = false, disabled = false, onSelect, children }) {
+export default function SortableBlock({ block, index = 0, selected = false, disabled = false, onSelect, onDelete, children }) {
   const sortable = isSortableBlock(block);
   const sortableId = sortable ? block.id : `non-sortable-${index}`;
   const sortingDisabled = disabled || !sortable;
@@ -49,6 +49,24 @@ export default function SortableBlock({ block, index = 0, selected = false, disa
     >
       <GripVertical size={15} aria-hidden="true" />
     </button>
+    {sortable && onDelete && (
+      <button
+        type="button"
+        className="sortable-block-delete"
+        aria-label={`Remove ${block.type} block`}
+        title={`Remove ${block.type} block`}
+        disabled={disabled}
+        onClick={(event) => {
+          event.stopPropagation();
+          onDelete(block.id);
+        }}
+        onPointerDown={(event) => {
+          if (!disabled) event.stopPropagation();
+        }}
+      >
+        <Trash2 size={14} aria-hidden="true" />
+      </button>
+    )}
     <div className="sortable-block-content">{children}</div>
   </div>;
 }

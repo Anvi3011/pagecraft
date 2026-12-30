@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Eye, Hand, Maximize2, Monitor, MousePointer2, Plus, Smartphone, Tablet, ZoomIn, ZoomOut } from 'lucide-react';
+import { Eye, Hand, Maximize2, Monitor, MousePointer2, Smartphone, Tablet, ZoomIn, ZoomOut } from 'lucide-react';
 import { DragDropProvider, KeyboardSensor, PointerSensor } from '@dnd-kit/react';
 import PortfolioRenderer from '../blocks/PortfolioRenderer.jsx';
 import SortableBlock from './SortableBlock.jsx';
@@ -19,7 +19,7 @@ const isSortablePortfolioBlock = (block) => block
 
 const editorSensors = [PointerSensor, KeyboardSensor];
 
-export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect, onReorderBlocks, viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit }) {
+export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect, onReorderBlocks, onDeleteBlock, viewport, onViewportChange, zoom, onZoomChange, panMode, onPanModeChange, previewMode, onPreview, onFit }) {
   const viewportRef = useRef(null);
   const panOrigin = useRef(null);
   const selectedViewport = viewports.find((item) => item.id === viewport) ?? viewports[0];
@@ -59,7 +59,7 @@ export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect
     if (typeof sourceId !== 'string' || typeof destinationId !== 'string' || sourceId === destinationId || blockIdCounts.get(sourceId) !== 1 || blockIdCounts.get(destinationId) !== 1) return;
     onReorderBlocks?.(sourceId, destinationId);
   };
-  const BlockWrapper = ({ block, index, children }) => <SortableBlock block={block} index={index} selected={selectedBlockId === block.id} disabled={!sortingEnabled} onSelect={selectSortableBlock}>{children}</SortableBlock>;
+  const BlockWrapper = ({ block, index, children }) => <SortableBlock block={block} index={index} selected={selectedBlockId === block.id} disabled={!sortingEnabled} onSelect={selectSortableBlock} onDelete={onDeleteBlock}>{children}</SortableBlock>;
 
   return <main className="canvas-workspace" aria-label="Portfolio editing canvas">
     <div className="canvas-topline">
@@ -67,7 +67,7 @@ export default function EditorCanvas({ portfolio, selectedBlockId, onBlockSelect
         {viewports.map(({ id, label, Icon }) => <button key={id} className={`view-button ${viewport === id ? 'is-active' : ''}`} onClick={() => onViewportChange(id)} aria-pressed={viewport === id} title={`${label} preview`}><Icon size={13} /><span>{label}</span></button>)}
       </div>
       <span className="canvas-width-label"><span>{selectedViewport.label}</span>{selectedViewport.width}<span>px</span></span>
-      <span className="breakpoint-label" title="Responsive breakpoints change the preview viewport only">Breakpoint <Plus size={12} /></span>
+      <span className="breakpoint-label" title="Responsive breakpoints change the preview viewport only">Breakpoint</span>
     </div>
     <div className={`canvas-scroller ${panMode ? 'is-pan' : ''}`} ref={viewportRef} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={() => { panOrigin.current = null; }} onPointerCancel={() => { panOrigin.current = null; }}>
       <DragDropProvider sensors={editorSensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>

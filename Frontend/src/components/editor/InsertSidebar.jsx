@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Code2, Database, FileText, Image, LayoutTemplate, Layers, Plus, Search, Sparkles, Type, Square, AlignLeft } from 'lucide-react';
+import { ChevronDown, ChevronRight, Code2, FileText, Image, LayoutTemplate, Plus, Search, Sparkles, Type, Square } from 'lucide-react';
 
 const navGroups = [
-  { id: 'pages', label: 'Pages', icon: FileText, children: ['Home', 'About', 'Contact'] },
+  { id: 'pages', label: 'Pages', icon: FileText, children: ['Home'] },
   { id: 'sections', label: 'Sections', icon: LayoutTemplate, children: ['All sections', 'Navigation', 'Headers', 'About', 'Skills', 'Projects', 'Experience', 'Contact', 'Footers'] },
-  { id: 'navigation', label: 'Navigation', icon: Layers, children: ['Main navigation', 'Footer links'] },
-  { id: 'collections', label: 'Collection Lists', icon: Database, children: ['Projects', 'Testimonials'] },
-  { id: 'fields', label: 'Content Fields', icon: AlignLeft, children: ['Text fields', 'Images', 'Links'] },
 ];
 const sectionCategories = ['All sections', 'Navigation', 'Headers', 'About', 'Skills', 'Projects', 'Experience', 'Contact', 'Footers'];
+const quickElements = [
+  { id: 'text', label: 'Text', Icon: Type, type: 'about', category: 'About', hint: 'Add a text section' },
+  { id: 'image', label: 'Image', Icon: Image, type: 'projects', category: 'Projects', hint: 'Add a visual showcase section' },
+  { id: 'button', label: 'Button', Icon: Plus, type: 'contact', category: 'Contact', hint: 'Add a call-to-action button section' },
+  { id: 'container', label: 'Container', Icon: Square, type: 'skills', category: 'Skills', hint: 'Add a grouped item container' },
+];
 
-export default function InsertSidebar({ search, onSearch, activeCategory, onCategoryChange, open }) {
+export default function InsertSidebar({ search, onSearch, activeCategory, onCategoryChange, onAddElement, open }) {
   const [expanded, setExpanded] = useState({ sections: true });
   return (
-    <aside className={`insert-sidebar ${open ? 'mobile-open' : ''}`} aria-label="Insert and navigation panel">
+    <aside id="insert-panel" className={`insert-sidebar ${open ? 'mobile-open' : ''}`} aria-label="Insert panel">
       <label className="search-wrap"><Search size={14} /><input aria-label="Search section templates" placeholder="Search sections..." value={search} onChange={(event) => onSearch(event.target.value)} /></label>
       <div className="sidebar-scroll">
         <div className="side-label">Start</div>
@@ -37,19 +40,26 @@ export default function InsertSidebar({ search, onSearch, activeCategory, onCate
             </div>;
           })}
         </div>
-        <div className="side-label">CMS</div>
-        <div className="nav-section">
-          {navGroups.slice(3).map((group) => {
-            const Icon = group.icon;
-            const isExpanded = !!expanded[group.id];
-            return <div key={group.id}>
-              <button className="sidebar-nav-button" onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))} aria-expanded={isExpanded}><span className="nav-icon"><Icon size={14} /></span><span>{group.label}</span>{isExpanded ? <ChevronDown className="nav-chevron" size={13} /> : <ChevronRight className="nav-chevron" size={13} />}</button>
-              {isExpanded && <div className="nav-sublist">{group.children.map((child) => <span key={child} className="nav-static-item">{child}</span>)}</div>}
-            </div>;
+        <div className="side-label">Elements</div>
+        <div className="element-grid">
+          {quickElements.map((element) => {
+            const { Icon } = element;
+            return (
+              <button
+                key={element.id}
+                type="button"
+                className="element-chip"
+                title={element.hint}
+                onClick={() => {
+                  onCategoryChange?.(element.category);
+                  onAddElement?.(element);
+                }}
+              >
+                <Icon size={12} /> {element.label}
+              </button>
+            );
           })}
         </div>
-        <div className="side-label">Elements</div>
-        <div className="element-grid"><div className="element-chip"><Type size={12} /> Text</div><div className="element-chip"><Image size={12} /> Image</div><div className="element-chip"><Plus size={12} /> Button</div><div className="element-chip"><Square size={12} /> Container</div></div>
       </div>
     </aside>
   );

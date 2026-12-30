@@ -13,13 +13,15 @@ const renderLibrary = (props = {}) => {
 describe('SectionLibrary', () => {
   it('forwards a click for each supported type to selection and block creation', () => {
     const { onSelect, onAdd } = renderLibrary();
-    const supportedTypes = ['header', 'about', 'skills', 'projects', 'experience', 'contact'];
+    const supportedTypes = ['header', 'about', 'skills', 'projects', 'experience', 'contact', 'footer'];
     const templates = supportedTypes.map((type) => sectionTemplates.find((template) => template.type === type));
 
     templates.forEach((template) => fireEvent.click(screen.getByRole('button', { name: new RegExp(template.name, 'i') })));
 
     expect(onSelect.mock.calls.map(([templateId]) => templateId)).toEqual(templates.map((template) => template.id));
     expect(onAdd.mock.calls.map(([template]) => template.type)).toEqual(supportedTypes);
+    expect(onAdd.mock.calls.map(([template]) => template.id)).toEqual(templates.map((template) => template.id));
+    expect(sectionTemplates.find((template) => template.id === 'footer-dark').type).toBe('footer');
   });
 
   it('preserves search and category filtering', () => {

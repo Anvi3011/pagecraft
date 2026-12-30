@@ -1,4 +1,4 @@
-export const supportedBlockTypes = ['header', 'about', 'skills', 'projects', 'experience', 'contact'];
+export const supportedBlockTypes = ['header', 'about', 'skills', 'projects', 'experience', 'contact', 'footer'];
 
 const defaultBlockData = {
   header: {
@@ -28,7 +28,14 @@ const defaultBlockData = {
   },
   contact: {
     title: 'Let’s work together',
+    description: '',
     email: 'hello@example.com',
+  },
+  footer: {
+    brand: 'Your name',
+    copyright: 'All rights reserved.',
+    showNavigation: true,
+    socialLinks: [],
   },
 };
 
@@ -56,9 +63,11 @@ export function createDefaultBlockData(type) {
   return clone(defaultBlockData[type]);
 }
 
-export function createPortfolioBlock(type, { id, existingBlocks = [], createId = generatedId } = {}) {
+export function createPortfolioBlock(type, { id, existingBlocks = [], createId = generatedId, templateId, templateData } = {}) {
   const data = createDefaultBlockData(type);
   if (!data) return null;
+  if (typeof templateId === 'string' && templateId) data.templateId = templateId;
+  if (templateData && typeof templateData === 'object' && !Array.isArray(templateData)) Object.assign(data, clone(templateData));
 
   const usedIds = idsFrom(existingBlocks);
   if (id !== undefined) {

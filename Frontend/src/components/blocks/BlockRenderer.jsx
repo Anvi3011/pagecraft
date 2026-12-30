@@ -1,6 +1,7 @@
 import AboutBlock from './AboutBlock.jsx';
 import ContactBlock from './ContactBlock.jsx';
 import ExperienceBlock from './ExperienceBlock.jsx';
+import FooterBlock from './FooterBlock.jsx';
 import HeaderBlock from './HeaderBlock.jsx';
 import ProjectsBlock from './ProjectsBlock.jsx';
 import SkillsBlock from './SkillsBlock.jsx';
@@ -12,6 +13,7 @@ const blockComponents = {
   projects: ProjectsBlock,
   experience: ExperienceBlock,
   contact: ContactBlock,
+  footer: FooterBlock,
 };
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);

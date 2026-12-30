@@ -475,3 +475,37 @@ Resolve conflicts before continuing development.
 11. Keep commits focused and descriptive.
 12. Communicate breaking API/schema changes with the team before implementing them.
 
+---
+
+## Current integration notes
+
+The integration worktree uses the capitalized `Frontend/` directory. The backend example configuration now uses a local development MongoDB database by default; do not point destructive tests at the shared Atlas database.
+
+### Local development
+
+1. Copy `backend/.env.example` to `backend/.env` and set a private `JWT_SECRET`. Keep the local MongoDB URI isolated from shared data.
+2. Copy `Frontend/.env.example` to `Frontend/.env` if the frontend API URL needs an override.
+3. Start the API with `cd backend && npm run dev` and the web app with `cd Frontend && npm run dev`.
+4. Run checks with `cd backend && npm test` and `cd Frontend && npm test && npm run build`.
+
+The backend configuration uses `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, and `PUBLIC_APP_URL`. `CLIENT_URL` may contain a comma-separated allowlist of frontend origins. `PUBLIC_APP_URL` is used to form published portfolio links.
+
+### Current API surface
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- Owner-scoped portfolio create/list/read/update, publish/unpublish, duplicate and delete under `/api/portfolios`
+- Public published portfolio reads under `GET /api/public/:slug`
+- Authenticated Cloudinary upload signature under `POST /api/uploads/signature`
+
+Portfolio ownership is derived from the authenticated `req.user.id`. Public reads return only portfolio content fields and increment an anonymous visit count; a short-lived, HttpOnly cookie avoids counting immediate repeat fetches from the same browser.
+
+### Image storage configuration
+
+Uploads require a Cloudinary account and the four `CLOUDINARY_*` variables in `backend/.env`. Configure `CLOUDINARY_UPLOAD_PRESET` as a **signed** preset that permits only supported image formats and enforces a maximum upload size of 5 MB. The browser validates file type and size before upload, Cloudinary validates the image payload, and Pagecraft stores only the returned HTTPS URL in the project block. Uploads return a configuration error until these credentials and preset are supplied.
+
+### PDF export and current limitations
+
+The public portfolio page has a **Print / Save PDF** action that uses the browser print dialog and print CSS. Choose “Save as PDF” in the browser to download a PDF; no PDF-generation service or package is required.
+
+Automated tests cover editor state, auth pages, dashboard actions, public rendering, upload validation/signing and visit-count query behavior. A live browser session, real Cloudinary upload, MongoDB-backed persistence/publication and deployment have not been verified in this environment. Refreshable visit analytics count one request per browser cookie window, not unique people. Registry DNS prevented a fresh npm audit at the time of the latest check; consult npm audit after registry access returns.
+

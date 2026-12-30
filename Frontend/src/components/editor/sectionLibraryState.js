@@ -1,19 +1,19 @@
-import { addBlock, createPortfolioBlock } from './portfolioBlockState.js';
+import { createPortfolioBlock } from './portfolioBlockState.js';
 
 export function addTemplateBlock(portfolio, template, options) {
   if (!portfolio || typeof portfolio !== 'object' || !template || typeof template !== 'object') {
     return { portfolio, addedBlock: null, selectedBlockId: null };
   }
 
+  const blocks = Array.isArray(portfolio.blocks) ? portfolio.blocks : [];
   const block = createPortfolioBlock(template.type, {
     ...options,
-    existingBlocks: portfolio.blocks,
+    existingBlocks: blocks,
+    templateId: template.id,
+    templateData: template.defaults,
   });
   if (!block) return { portfolio, addedBlock: null, selectedBlockId: null };
-
-  const nextPortfolio = addBlock(portfolio, template.type, { id: block.id });
-  if (nextPortfolio === portfolio) return { portfolio, addedBlock: null, selectedBlockId: null };
-
-  const addedBlock = nextPortfolio.blocks.at(-1);
-  return { portfolio: nextPortfolio, addedBlock, selectedBlockId: addedBlock.id };
+  if (blocks.some((entry) => entry?.id === block.id)) return { portfolio, addedBlock: null, selectedBlockId: null };
+  const nextPortfolio = { ...portfolio, blocks: [...blocks, block] };
+  return { portfolio: nextPortfolio, addedBlock: block, selectedBlockId: block.id };
 }
