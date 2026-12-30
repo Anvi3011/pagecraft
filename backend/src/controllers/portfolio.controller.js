@@ -140,6 +140,6 @@ export function recordPublishedVisit(model, slug) {
   return model.findOneAndUpdate(
     { slug, published: true },
     { $inc: { visitCount: 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('title theme blocks publishedAt updatedAt');
 }

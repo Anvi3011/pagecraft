@@ -6,6 +6,7 @@ import User from '../src/models/User.js';
 import { generateToken, verifyToken } from '../src/utils/jwt.js';
 import { protect } from '../src/middleware/auth.middleware.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
+import { loginUser } from '../src/services/auth.service.js';
 
 test('User validates required fields, normalizes email and hides passwordHash', async () => {
   const user = new User({ name: 'Test', email: ' USER@EXAMPLE.COM ', passwordHash: 'hash' });
@@ -23,6 +24,53 @@ test('bcrypt hash verifies password without exposing it in JSON', async () => {
   assert.equal(await bcrypt.compare('wrong', hash), false);
   const user = new User({ name: 'Test', email: 'a@b.com', passwordHash: hash });
   assert.equal(JSON.stringify(user).includes(hash), false);
+  assert.equal(Object.hasOwn(user.toJSON(), 'passwordHash'), false);
+  assert.equal(Object.hasOwn(user.toObject(), 'passwordHash'), false);
+  assert.equal(user.passwordHash, hash, 'the in-memory document retains the hash for authentication');
+});
+
+test('login explicitly selects passwordHash and returns only safe user data', async () => {
+  const originalFindOne = User.findOne;
+  const originalSecret = process.env.JWT_SECRET;
+  const passwordHash = await bcrypt.hash('CorrectHorse7', 4);
+  const storedUser = {
+    _id: '507f1f77bcf86cd799439011',
+    name: 'Test User',
+    email: 'user@example.com',
+    role: 'user',
+    passwordHash,
+  };
+  let filter;
+  let selection;
+
+  process.env.JWT_SECRET = 'test-only-secret';
+  User.findOne = (query) => {
+    filter = query;
+    return {
+      select(fields) {
+        selection = fields;
+        return Promise.resolve(storedUser);
+      },
+    };
+  };
+
+  try {
+    const result = await loginUser({ email: ' USER@EXAMPLE.COM ', password: 'CorrectHorse7' });
+    assert.deepEqual(filter, { email: 'user@example.com' });
+    assert.equal(selection, '+passwordHash');
+    assert.deepEqual(result.user, {
+      id: storedUser._id,
+      name: storedUser.name,
+      email: storedUser.email,
+      role: storedUser.role,
+    });
+    assert.equal(Object.hasOwn(result.user, 'passwordHash'), false);
+    assert.equal(verifyToken(result.token).id, storedUser._id);
+  } finally {
+    User.findOne = originalFindOne;
+    if (originalSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalSecret;
+  }
 });
 
 test('JWT verifies, rejects malformed and expired tokens', () => {

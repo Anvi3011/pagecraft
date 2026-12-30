@@ -16,7 +16,7 @@ test('public portfolio reads atomically count published visits and select only p
   const result = await recordPublishedVisit(model, 'public-slug');
   assert.deepEqual(query.filter, { slug: 'public-slug', published: true });
   assert.deepEqual(query.update, { $inc: { visitCount: 1 } });
-  assert.deepEqual(query.options, { new: true });
+  assert.deepEqual(query.options, { returnDocument: 'after' });
   assert.equal(selected, 'title theme blocks publishedAt updatedAt');
   assert.equal(result, expected);
   assert.equal(Object.hasOwn(result, 'ownerId'), false);
